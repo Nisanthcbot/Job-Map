@@ -13,7 +13,7 @@ const Navigation = () => {
         <div className="logo font-bold text-primary text-xl">JobMap</div>
         <div className="nav-links flex items-center gap-4">
           <NavLink to="/"        className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Map View</NavLink>
-          <NavLink to="/list"    className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Job List</NavLink>
+          <NavLink to="/jobs"    className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Job List</NavLink>
           <NavLink to="/saved"   className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Saved</NavLink>
           <NavLink to="/messages" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Messages</NavLink>
         </div>

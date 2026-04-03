@@ -1,0 +1,266 @@
+/* ── Map Sidebar (profile style) ── */
+.map-sidebar {
+  width: 195px;
+  min-width: 195px;
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  box-shadow: var(--shadow-sm);
+  padding: 18px 14px 20px;
+  gap: 4px;
+}
+
+/* User card */
+.ms-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px 14px;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 10px;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 8px;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+
+.ms-user-card:hover { background: #f8fafc; }
+
+.ms-user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+}
+
+.ms-user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ms-user-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ms-user-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-user-title {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* Nav menu */
+.ms-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.ms-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ms-menu-item:hover {
+  background: #f1f5f9;
+  color: var(--color-text);
+}
+
+.ms-menu-item--active {
+  background: #eff6ff;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Footer CTA */
+.ms-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.ms-new-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.ms-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f97316;
+  flex-shrink: 0;
+}
+
+.ms-new-text {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text);
+  margin-bottom: 12px;
+}
+
+.ms-post-btn {
+  width: 100%;
+  padding: 9px 0;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.ms-post-btn:hover { background: var(--color-primary-hover); }
+
+
+
+.floating-header {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  z-index: 1000;
+}
+
+/* Floating filters */
+.filter-pill {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-pill:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* Custom Marker CSS */
+.custom-div-icon {
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.marker-inner-icon {
+  position: absolute;
+  top: 6px;
+  color: var(--color-primary);
+  z-index: 2;
+}
+
+.active-marker .marker-inner-icon {
+  top: 10px;
+  color: white;
+}
+
+.marker-pin {
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  background-color: white;
+  position: absolute;
+  transform: rotate(-45deg);
+  left: 50%;
+  top: 50%;
+  margin: -15px 0 0 -15px;
+  box-shadow: var(--shadow-sm);
+}
+
+.marker-pin::after {
+  content: '';
+  width: 24px;
+  height: 24px;
+  margin: 3px 0 0 3px;
+  background: var(--color-bg-alt);
+  position: absolute;
+  border-radius: 50%;
+}
+
+.marker-pin.active {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  background-color: white;
+  border: 2px solid white;
+}
+
+.marker-pin.active::after {
+  width: 36px;
+  height: 36px;
+  margin: 0px 0 0 0px;
+  background: #603813; /* A dark brown matching the active star in mockup */
+  border-radius: 50%;
+}
+
+/* Popup fixes */
+.leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.leaflet-popup-content {
+  margin: 0;
+  min-width: 280px;
+}
+.leaflet-popup-tip {
+  background: white;
+}
+
+/* Floating Job Cards */
+.job-card-mini {
+  width: 300px;
+  height: 140px;
+}
+
+/* To avoid map controls overlapping our UI */
+.leaflet-control-container .leaflet-top,
+.leaflet-control-container .leaflet-bottom {
+  z-index: 999;
+}

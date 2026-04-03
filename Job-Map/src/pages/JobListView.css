@@ -1,0 +1,16 @@
+.filters-sidebar {
+  width: var(--sidebar-width);
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.checked-bg-primary {
+  accent-color: var(--color-primary);
+  width: 16px;
+  height: 16px;
+}
+
+.digest-card {
+  background: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600&auto=format&fit=crop') center/cover no-repeat;
+}

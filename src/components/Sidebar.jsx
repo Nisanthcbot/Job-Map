@@ -39,7 +39,7 @@ const Sidebar = () => {
         </NavLink>
 
         <NavLink
-          to="/list"
+          to="/jobs"
           className={({ isActive }) => `sb-menu-item${isActive ? ' sb-menu-item--active' : ''}`}
         >
           <List size={17} />

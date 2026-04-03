@@ -5,6 +5,7 @@ import JobListView from './pages/JobListView';
 import SavedView from './pages/SavedView';
 import JobDetails from './pages/JobDetails';
 import ProfileView from './pages/ProfileView';
+import JobsView from './pages/JobsView';
 import { SavedJobsProvider } from './context/SavedJobsContext';
 import { ProfileProvider } from './context/ProfileContext';
 import './index.css';
@@ -22,6 +23,7 @@ function App() {
               <Route path="/saved" element={<SavedView />} />
               <Route path="/profile" element={<ProfileView />} />
               <Route path="/job/:id" element={<JobDetails />} />
+              <Route path="/jobs" element={<JobsView />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
