@@ -49,13 +49,13 @@
 .search-submit-btn {
   background: var(--color-primary);
   color: #fff;
-  font-weight: 700;
-  padding: 10px 20px;
-  border-radius: 6px;
+  font-weight: 800;
+  padding: 12px 24px;
+  border-radius: 8px;
   border: none;
   cursor: pointer;
-  transition: opacity 0.2s;
-  font-size: 14px;
+  transition: all 0.2s;
+  font-size: 15px;
 }
 
 .search-submit-btn:hover {
@@ -71,7 +71,7 @@
 
 .filter-group {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
 }
 
@@ -83,9 +83,9 @@
   font-weight: 800;
   text-transform: uppercase;
   color: #64748b;
-  margin-top: 8px;
-  min-width: 80px;
+  min-width: 90px;
   letter-spacing: 0.05em;
+  flex-shrink: 0;
 }
 
 .filter-pills {
@@ -98,9 +98,9 @@
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   color: #475569;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.2s;

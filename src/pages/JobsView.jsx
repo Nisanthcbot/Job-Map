@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Navigation from '../components/Navigation';
 import Sidebar from '../components/Sidebar';
+import { useJobs } from '../context/JobsContext';
 import JobCard from '../components/JobCard';
-import { fetchJobs } from '../utils/fetchJobs';
 import { Search, MapPin, Briefcase, ChevronLeft, ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
 import './JobsView.css';
 
@@ -16,48 +16,15 @@ const JOB_TYPES = [
 ];
 
 const JobsView = () => {
-  const [jobs, setJobs] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('software developer');
-  const [selectedCity, setSelectedCity] = useState('All Cities');
-  const [selectedType, setSelectedType] = useState('All Types');
-  const [page, setPage] = useState(1);
-
-  const handleFetch = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const query = `${searchTerm} jobs in ${selectedCity === 'All Cities' ? 'India' : selectedCity}`;
-      
-      const employmentTypes = selectedType === 'All Types' ? null : 
-        selectedType.toUpperCase().replace(' ', ''); // mapping Full Time -> FULLTIME
-
-      const data = await fetchJobs({
-        query,
-        page,
-        employment_types: employmentTypes,
-        remote_jobs_only: selectedType === 'Remote'
-      });
-
-      setJobs(data || []);
-    } catch (err) {
-      console.error('JobsView Debug:', err);
-      setError(err.message || 'Failed to fetch jobs. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    handleFetch();
-  }, [page, selectedCity, selectedType]);
+  const { jobs, loading, error, filters, setFilters, refreshJobs } = useJobs();
+  const { searchTerm, selectedCity, selectedType, page } = filters;
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    setPage(1);
-    handleFetch();
+    setFilters({ page: 1 });
+    refreshJobs();
   };
+
 
   return (
     <div className="jobs-view-page flex flex-col h-screen overflow-hidden">
@@ -80,7 +47,7 @@ const JobsView = () => {
                     type="text" 
                     placeholder="Search by title, role or skill..." 
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => setFilters({ searchTerm: e.target.value })}
                     className="search-input"
                   />
                   <button type="submit" className="search-submit-btn">Search Jobs &gt;</button>
@@ -95,7 +62,7 @@ const JobsView = () => {
                       <button 
                         key={city}
                         className={`filter-pill ${selectedCity === city ? 'active' : ''}`}
-                        onClick={() => setSelectedCity(city)}
+                        onClick={() => setFilters({ selectedCity: city, page: 1 })}
                       >
                         {city}
                       </button>
@@ -110,7 +77,7 @@ const JobsView = () => {
                       <button 
                         key={type}
                         className={`filter-pill ${selectedType === type ? 'active' : ''}`}
-                        onClick={() => setSelectedType(type)}
+                        onClick={() => setFilters({ selectedType: type, page: 1 })}
                       >
                         {type}
                       </button>
@@ -132,9 +99,9 @@ const JobsView = () => {
                   <AlertCircle size={48} className="text-red-500 mb-4" />
                   <h3 className="text-xl font-bold mb-2">Something went wrong</h3>
                   <p className="text-slate-500 mb-6">{error}</p>
-                  <button onClick={handleFetch} className="retry-btn">Try Again</button>
+                  <button onClick={refreshJobs} className="retry-btn">Try Again</button>
                 </div>
-              ) : jobs.length === 0 ? (
+              ) : jobs === null || jobs.length === 0 ? (
                 <div className="empty-card glass-card p-20 flex flex-col items-center text-center">
                   <div className="text-5xl mb-4">🔍</div>
                   <h3 className="text-2xl font-bold mb-2">No jobs matched your search</h3>
@@ -152,21 +119,22 @@ const JobsView = () => {
                   <div className="pagination-controls flex items-center justify-center gap-6 mt-12 mb-8">
                     <button 
                       className={`page-btn ${page === 1 ? 'disabled' : ''}`}
-                      onClick={() => page > 1 && setPage(page - 1)}
+                      onClick={() => page > 1 && setFilters({ page: page - 1 })}
                       disabled={page === 1}
                     >
                       <ChevronLeft size={20} /> Previous
                     </button>
-                    <span className="page-indicator">Page {page}</span>
+                    <span className="page indicator">Page {page}</span>
                     <button 
                       className="page-btn"
-                      onClick={() => setPage(page + 1)}
+                      onClick={() => setFilters({ page: page + 1 })}
                     >
                       Next <ChevronRight size={20} />
                     </button>
                   </div>
                 </>
               )}
+
             </div>
           </div>
         </main>
