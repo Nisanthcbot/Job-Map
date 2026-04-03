@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import Navigation from '../components/Navigation';
 import { useParams } from 'react-router-dom';
 import { jobsData } from '../data/mockData';
@@ -6,11 +6,23 @@ import { Bookmark, MapPin, Building, Globe, CheckCircle2, Banknote } from 'lucid
 import { Button, Badge } from '../components/ui';
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import L from 'leaflet';
+import { SavedJobsContext } from '../context/SavedJobsContext';
 import './JobDetails.css';
 
 const JobDetails = () => {
   const { id } = useParams();
   const job = jobsData.find(j => j.id === id) || jobsData[0]; // fallback to first job
+  const { saveJob, removeJob, isJobSaved } = useContext(SavedJobsContext);
+  
+  const saved = isJobSaved(job.id);
+
+  const handleSaveToggle = () => {
+    if (saved) {
+      removeJob(job.id);
+    } else {
+      saveJob(job);
+    }
+  };
 
   return (
     <div className="flex flex-col h-full w-full">
@@ -39,8 +51,11 @@ const JobDetails = () => {
                 
                 <div className="actions-container">
                    <Button variant="primary" className="px-8 py-3 text-base">Apply Now</Button>
-                   <button className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-text-muted shadow-sm hover:text-primary transition-colors hover:bg-slate-200 shrink-0 border border-slate-200">
-                      <Bookmark size={20} />
+                   <button 
+                     onClick={handleSaveToggle}
+                     className={`w-12 h-12 rounded-lg flex items-center justify-center shadow-sm transition-colors shrink-0 border ${saved ? 'bg-primary/10 border-primary text-primary' : 'bg-slate-100 border-slate-200 text-text-muted hover:text-primary hover:bg-slate-200'}`}
+                   >
+                      <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
                    </button>
                 </div>
               </div>

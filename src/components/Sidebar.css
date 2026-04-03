@@ -102,6 +102,37 @@
   font-weight: 600;
 }
 
+/* ── Menu Helpers ── */
+.sb-menu-label-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.sb-count-badge {
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--color-primary);
+  color: #fff;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 0 4px;
+}
+
+.sb-menu-item--active .sb-count-badge {
+  background: #2563eb;
+}
+
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap-\[9px\] { gap: 9px; }
+
+
 /* ── Footer CTA ── */
 .sb-footer {
   margin-top: auto;

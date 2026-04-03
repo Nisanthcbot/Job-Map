@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { NavLink, Link } from 'react-router-dom';
@@ -6,6 +6,7 @@ import { Search, Briefcase, Settings2, Bookmark, Navigation, ChevronRight } from
 import { jobsData } from '../data/mockData';
 import { Button, Badge } from '../components/ui';
 import Sidebar from '../components/Sidebar';
+import { SavedJobsContext } from '../context/SavedJobsContext';
 import './MapView.css';
 
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
@@ -61,6 +62,17 @@ const FloatingHeader = () => (
 const MapView = () => {
   // A coordinate in Manhattan / NY area as default
   const position = [40.7580, -73.9855];
+  const { saveJob, removeJob, isJobSaved } = useContext(SavedJobsContext);
+
+  const handleSaveToggle = (e, job) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isJobSaved(job.id)) {
+      removeJob(job.id);
+    } else {
+      saveJob(job);
+    }
+  };
 
   return (
     <div className="flex w-full h-full relative map-dark-teal-filter">
@@ -92,7 +104,16 @@ const MapView = () => {
                          <p className="text-xs text-slate-500 m-0 uppercase tracking-wider">{job.company} • {job.location.split(',')[0]}</p>
                        </div>
                      </div>
-                     <Bookmark size={16} className="text-slate-400" />
+                     <button 
+                       onClick={(e) => handleSaveToggle(e, job)}
+                       className="bg-transparent border-none p-1 cursor-pointer flex items-center justify-center shrink-0"
+                     >
+                       <Bookmark 
+                         size={16} 
+                         className={isJobSaved(job.id) ? "text-primary" : "text-slate-400"} 
+                         fill={isJobSaved(job.id) ? "currentColor" : "none"}
+                       />
+                     </button>
                    </div>
                    <div className="flex items-center justify-between mt-3">
                      <div className="font-bold text-sm text-slate-800">{job.salary}</div>

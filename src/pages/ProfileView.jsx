@@ -3,135 +3,131 @@ import Navigation from '../components/Navigation';
 import {
   Map, Bookmark, FileText, MessageSquare,
   Plus, X, Link2, MapPin,
-  Pencil, Camera, ExternalLink
+  Pencil, Trash2, ExternalLink
 } from 'lucide-react';
 import './ProfileView.css';
+import { PositionModal, ProjectModal, SkillModal, EducationModal, ProfileInfoModal, DeleteConfirmModal } from '../components/ProfileModals';
+import { LinkedInImportModal } from '../components/LinkedInImport';
+import { ResumeImportModal } from '../components/ResumeImport';
+import { Toaster } from 'react-hot-toast';
+import { useProfile } from '../context/ProfileContext';
+import Sidebar from '../components/Sidebar';
 
-/* ─── mock profile data ─── */
-const profile = {
-  name: 'Alex Carter',
-  title: 'Senior Spatial Analyst',
-  location: 'San Francisco, CA',
-  portfolio: 'Portfolio',
-  linkedin: 'LinkedIn',
-  avatar: 'https://ui-avatars.com/api/?name=Alex+Carter&background=2c3e50&color=fff&size=256&bold=true',
-  summary:
-    'Highly analytical and detail-oriented Spatial Analyst with over 8 years of experience in geographic data science and urban planning. Passionate about leveraging spatial intelligence to solve complex infrastructure challenges and optimize urban mobility networks. Proven track record of delivering high-impact visualizations for Fortune 500 tech firms and municipal governments.',
-  experience: [
-    {
-      id: 1,
-      role: 'Senior Spatial Analyst',
-      company: 'GeoCore Systems',
-      period: 'JAN 2020 — PRESENT',
-      bullets: [
-        'Architected global spatial databases for autonomous vehicle routing algorithms.',
-        'Led a team of 5 junior analysts in developing real-time traffic flow visualizations.',
-        'Reduced data processing latency by 40% through custom Python automation scripts.',
-      ],
-      current: true,
-    },
-    {
-      id: 2,
-      role: 'GIS Specialist',
-      company: 'Urban Design Labs',
-      period: 'JUN 2016 — DEC 2019',
-      bullets: [
-        'Managed environmental impact mapping for over 30 city-scale development projects across the Pacific Northwest.',
-      ],
-      current: false,
-    },
-  ],
-  technicalSkills: ['ArcGIS Pro', 'Python (Pandas)', 'SQL', 'QGIS'],
-  softSkills: ['Strategic Planning', 'Team Leadership'],
-  education: [
-    {
-      id: 1,
-      degree: 'M.S. in Geographic Information Systems',
-      school: 'Stanford University',
-      year: 'Class of 2016',
-    },
-    {
-      id: 2,
-      degree: 'B.S. in Urban Planning',
-      school: 'University of Washington',
-      year: 'Class of 2014',
-    },
-  ],
-  projects: [
-    {
-      id: 1,
-      title: 'Urban Heat Island Mitigation Mapping',
-      link: 'github.com/acarter/urban-heat-mapping',
-      description:
-        'Developed an interactive spatial tool to identify high-risk heat zones in San Francisco, integrating satellite thermal imaging with public housing data to prioritize green infrastructure projects.',
-    },
-  ],
-};
 
 const ProfileView = () => {
-  const [linkedinUrl, setLinkedinUrl] = useState('');
+  const { userProfile, setUserProfile, defaultProfile } = useProfile();
+  const profile = userProfile;
+
+  if (!profile) return null; // Defensive check for context loading
+
+  const [modals, setModals] = useState({ position: false, project: false, skill: false, education: false, profileInfo: false, linkedinImport: false, resumeImport: false });
+  const [editingData, setEditingData] = useState({ position: null, project: null, education: null });
+  const [pendingDelete, setPendingDelete] = useState({ isOpen: false, type: null, id: null, isTech: null });
+
+  const openModal = (type, data = null) => {
+    setEditingData(prev => ({...prev, [type]: data}));
+    setModals(prev => ({...prev, [type]: true}));
+  };
+  const closeModal = (type) => {
+    setModals(prev => ({...prev, [type]: false}));
+    setEditingData(prev => ({...prev, [type]: null}));
+  };
+
+  const handleSaveProfileInfo = (data) => setUserProfile(p => ({ ...p, ...data }));
+
+  const handleSavePosition = (pos) => setUserProfile(p => {
+    const exists = p.experience.find(e => e.id === pos.id);
+    return { ...p, experience: exists ? p.experience.map(e => e.id === pos.id ? pos : e) : [pos, ...p.experience] };
+  });
+
+  const handleSaveProject = (proj) => setUserProfile(p => {
+    const exists = p.projects.find(e => e.id === proj.id);
+    return { ...p, projects: exists ? p.projects.map(e => e.id === proj.id ? proj : e) : [proj, ...p.projects] };
+  });
+
+  const handleSaveEducation = (edu) => setUserProfile(p => {
+    const exists = p.education.find(e => e.id === edu.id);
+    return { ...p, education: exists ? p.education.map(e => e.id === edu.id ? edu : e) : [edu, ...p.education] };
+  });
+
+  const handleAddSkill = (skill) => {
+    setUserProfile(p => {
+      const isTech = skill.category === 'Technical';
+      return {
+        ...p,
+        technicalSkills: isTech ? [...p.technicalSkills, skill.name] : p.technicalSkills,
+        softSkills: !isTech ? [...p.softSkills, skill.name] : p.softSkills
+      };
+    });
+  };
+
+  const handleDeletePosition = (id) => setPendingDelete({ isOpen: true, type: 'position', id });
+  const handleDeleteEducation = (id) => setPendingDelete({ isOpen: true, type: 'education', id });
+  const handleDeleteProject = (id) => setPendingDelete({ isOpen: true, type: 'project', id });
+  const handleDeleteSkill = (name, isTech) => setPendingDelete({ isOpen: true, type: 'skill', id: name, isTech });
+
+  const executeDelete = () => {
+    const { type, id, isTech } = pendingDelete;
+    if (type === 'position') setUserProfile(p => ({...p, experience: p.experience.filter(e => e.id !== id)}));
+    if (type === 'education') setUserProfile(p => ({...p, education: p.education.filter(e => e.id !== id)}));
+    if (type === 'project') setUserProfile(p => ({...p, projects: p.projects.filter(e => e.id !== id)}));
+    if (type === 'skill') {
+      setUserProfile(p => ({
+        ...p,
+        technicalSkills: isTech ? p.technicalSkills.filter(s => s !== id) : p.technicalSkills,
+        softSkills: !isTech ? p.softSkills.filter(s => s !== id) : p.softSkills
+      }));
+    }
+    setPendingDelete({ isOpen: false, type: null, id: null, isTech: null });
+  };
+
+  const handleResumeDataImported = (importedFields) => {
+    setUserProfile({
+      ...defaultProfile,             // start from a clean slate
+      ...importedFields,             // overwrite with everything the user selected
+    });
+  };
+
+  const handleLinkedInDataImported = (parsedData) => {
+    setUserProfile({
+      ...defaultProfile,             // start from a clean slate
+      ...(parsedData.profile || {}),
+      linkedin: parsedData.profile?.linkedin || '',
+      experience:        parsedData.positions       || [],
+      education:         parsedData.education       || [],
+      technicalSkills:   parsedData.skills?.technical || [],
+      softSkills:        parsedData.skills?.soft      || [],
+    });
+  };
 
   return (
     <div className="pv-page">
+      <Toaster position="top-right" />
       <Navigation />
 
-      <div className="pv-body">
-        {/* ── Inner Left Sidebar ── */}
-        <aside className="pv-sidebar">
-          {/* User mini-card */}
-          <div className="pv-user-card">
-            <div className="pv-user-avatar">
-              <img src={profile.avatar} alt={profile.name} />
-            </div>
-            <div className="pv-user-info">
-              <span className="pv-user-name">{profile.name}</span>
-              <span className="pv-user-title">{profile.title}</span>
-            </div>
-          </div>
-
-          {/* Inner nav menu */}
-          <nav className="pv-menu">
-            <button className="pv-menu-item">
-              <Map size={17} className="pv-menu-icon" />
-              Map Discovery
-            </button>
-            <button className="pv-menu-item pv-menu-item--active">
-              <Bookmark size={17} className="pv-menu-icon" />
-              Saved Roles
-            </button>
-            <button className="pv-menu-item">
-              <FileText size={17} className="pv-menu-icon" />
-              Applications
-            </button>
-            <button className="pv-menu-item">
-              <MessageSquare size={17} className="pv-menu-icon" />
-              Messages
-            </button>
-          </nav>
-
-          <button className="pv-post-btn">Post a Listing</button>
-        </aside>
+      <div className="pv-body flex">
+        <Sidebar />
 
         {/* ── Main Content ── */}
         <main className="pv-main">
 
-          {/* LinkedIn Sync Banner */}
+          {/* Sync Banner */}
           <div className="pv-linkedin-banner">
-            <div className="pv-linkedin-left">
-              <div className="pv-linkedin-logo">in</div>
-              <div>
-                <p className="pv-linkedin-title">Sync with LinkedIn</p>
-                <p className="pv-linkedin-sub">Instantly populate your profile with your professional data.</p>
-              </div>
+            <div className="flex items-center gap-2">
+              <div className="pv-in-badge">in</div>
+              <span className="pv-banner-text">Import your profile from a LinkedIn archive or Resume</span>
             </div>
-            <div className="pv-linkedin-right">
-              <input
-                className="pv-linkedin-input"
-                placeholder="linkedin.com/in/username"
-                value={linkedinUrl}
-                onChange={e => setLinkedinUrl(e.target.value)}
-              />
-              <button className="pv-linkedin-btn">Import</button>
+            <div className="flex items-center gap-2">
+              <button className="pv-linkedin-btn" onClick={() => openModal('linkedinImport')}>
+                Import from LinkedIn
+              </button>
+              <button
+                className="pv-linkedin-btn"
+                style={{ background: '#0f172a', color: '#fff' }}
+                onClick={() => openModal('resumeImport')}
+              >
+                Import from Resume
+              </button>
             </div>
           </div>
 
@@ -139,25 +135,42 @@ const ProfileView = () => {
           <div className="pv-hero-card">
             <div className="pv-hero-photo-wrap">
               <img src={profile.avatar} alt={profile.name} className="pv-hero-photo" />
-              <button className="pv-hero-cam"><Camera size={13} /></button>
             </div>
             <div className="pv-hero-info">
               <h1 className="pv-hero-name">{profile.name}</h1>
               <p className="pv-hero-title">{profile.title}</p>
               <div className="pv-hero-meta">
                 <span className="pv-hero-meta-item"><MapPin size={13} /> {profile.location}</span>
-                <span className="pv-hero-meta-item pv-hero-link"><Link2 size={13} /> {profile.portfolio}</span>
-                <span className="pv-hero-meta-item pv-hero-link"><span className="pv-in-badge">in</span> {profile.linkedin}</span>
+                {profile.portfolio && (
+                  <a
+                    href={profile.portfolio?.startsWith('http') ? profile.portfolio : `https://${profile.portfolio}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pv-hero-meta-item pv-hero-link"
+                  >
+                    <Link2 size={13} /> Portfolio
+                  </a>
+                )}
+                {profile.linkedin && (
+                  <a
+                    href={profile.linkedin?.startsWith('http') ? profile.linkedin : `https://${profile.linkedin}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pv-hero-meta-item pv-hero-link"
+                  >
+                    <span className="pv-in-badge">in</span> LinkedIn
+                  </a>
+                )}
               </div>
             </div>
-            <button className="pv-hero-edit"><Pencil size={14} /></button>
+            <button className="pv-hero-edit" onClick={() => openModal('profileInfo')}><Pencil size={14} /></button>
           </div>
 
-          {/* Professional Summary */}
+          {/* About */}
           <section className="pv-section">
             <div className="pv-section-header">
               <div className="pv-section-accent" />
-              <h2 className="pv-section-title">Professional Summary</h2>
+              <h2 className="pv-section-title">About</h2>
             </div>
             <div className="pv-card">
               <p className="pv-summary-text">{profile.summary}</p>
@@ -173,11 +186,11 @@ const ProfileView = () => {
                 <div className="pv-section-header">
                   <div className="pv-section-accent" />
                   <h2 className="pv-section-title">Experience</h2>
-                  <button className="pv-add-btn"><Plus size={14} /> Add Position</button>
+                  <button className="pv-add-btn" onClick={() => openModal('position')}><Plus size={14} /> Add Position</button>
                 </div>
 
                 <div className="pv-exp-list">
-                  {profile.experience.map(exp => (
+                  {(profile.experience || []).map(exp => (
                     <div className="pv-card pv-exp-card" key={exp.id}>
                       <div className="pv-exp-top">
                         <div className="pv-exp-icon">
@@ -191,9 +204,13 @@ const ProfileView = () => {
                           <span className="pv-exp-company">{exp.company}</span>
                         </div>
                         <span className={`pv-exp-period ${exp.current ? 'pv-exp-period--current' : ''}`}>{exp.period}</span>
+                        <div className="flex gap-2 ml-4">
+                          <button className="text-slate-400 hover:text-blue-600 transition-colors bg-transparent border-none p-0 cursor-pointer" onClick={() => openModal('position', exp)}><Pencil size={14}/></button>
+                          <button className="text-slate-400 hover:text-red-500 transition-colors bg-transparent border-none p-0 cursor-pointer" onClick={() => handleDeletePosition(exp.id)}><Trash2 size={14}/></button>
+                        </div>
                       </div>
                       <ul className="pv-exp-bullets">
-                        {exp.bullets.map((b, i) => (
+                        {(exp.bullets || []).map((b, i) => (
                           <li key={i}>{b}</li>
                         ))}
                       </ul>
@@ -207,10 +224,10 @@ const ProfileView = () => {
                 <div className="pv-section-header">
                   <div className="pv-section-accent" />
                   <h2 className="pv-section-title">Education</h2>
-                  <button className="pv-add-btn"><Plus size={14} /> Add Education</button>
+                  <button className="pv-add-btn" onClick={() => openModal('education')}><Plus size={14} /> Add Education</button>
                 </div>
                 <div className="pv-exp-list">
-                  {profile.education.map(edu => (
+                  {(profile.education || []).map(edu => (
                     <div className="pv-card pv-exp-card" key={edu.id}>
                       <div className="pv-exp-top">
                         <div className="pv-exp-icon">
@@ -224,6 +241,10 @@ const ProfileView = () => {
                           <span className="pv-exp-company">{edu.school}</span>
                         </div>
                         <span className="pv-exp-period">{edu.year}</span>
+                        <div className="flex gap-2 ml-4">
+                          <button className="text-slate-400 hover:text-blue-600 transition-colors bg-transparent border-none p-0 cursor-pointer" onClick={() => openModal('education', edu)}><Pencil size={14}/></button>
+                          <button className="text-slate-400 hover:text-red-500 transition-colors bg-transparent border-none p-0 cursor-pointer" onClick={() => handleDeleteEducation(edu.id)}><Trash2 size={14}/></button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -236,22 +257,22 @@ const ProfileView = () => {
               <section className="pv-section">
                 <div className="pv-section-header">
                   <h2 className="pv-section-title">Skills</h2>
-                  <button className="pv-add-btn"><Plus size={14} /> Add Skill</button>
+                  <button className="pv-add-btn" onClick={() => openModal('skill')}><Plus size={14} /> Add Skill</button>
                 </div>
                 <div className="pv-card">
                   <p className="pv-skill-group-label">TECHNICAL</p>
                   <div className="pv-skill-tags">
-                    {profile.technicalSkills.map(s => (
+                    {(profile.technicalSkills || []).map(s => (
                       <span key={s} className="pv-skill-tag">
-                        {s} <button className="pv-skill-remove"><X size={11} /></button>
+                        {s} <button className="pv-skill-remove" onClick={() => handleDeleteSkill(s, true)}><X size={11} /></button>
                       </span>
                     ))}
                   </div>
                   <p className="pv-skill-group-label" style={{ marginTop: 18 }}>SOFT SKILLS</p>
                   <div className="pv-skill-tags">
-                    {profile.softSkills.map(s => (
+                    {(profile.softSkills || []).map(s => (
                       <span key={s} className="pv-skill-tag">
-                        {s} <button className="pv-skill-remove"><X size={11} /></button>
+                        {s} <button className="pv-skill-remove" onClick={() => handleDeleteSkill(s, false)}><X size={11} /></button>
                       </span>
                     ))}
                   </div>
@@ -265,21 +286,43 @@ const ProfileView = () => {
             <div className="pv-section-header">
               <div className="pv-section-accent" />
               <h2 className="pv-section-title">Projects</h2>
-              <button className="pv-add-btn"><Plus size={14} /> Add Project</button>
+              <button className="pv-add-btn" onClick={() => openModal('project')}><Plus size={14} /> Add Project</button>
             </div>
-            {profile.projects.map(proj => (
+            {(profile.projects || []).map(proj => (
               <div className="pv-card pv-project-card" key={proj.id}>
-                <h3 className="pv-project-title">{proj.title}</h3>
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="pv-project-title m-0">{proj.title}</h3>
+                  <div className="flex gap-2">
+                    <button className="text-slate-400 hover:text-blue-600 transition-colors bg-transparent border-none p-0 cursor-pointer" onClick={() => openModal('project', proj)}><Pencil size={14}/></button>
+                    <button className="text-slate-400 hover:text-red-500 transition-colors bg-transparent border-none p-0 cursor-pointer" onClick={() => handleDeleteProject(proj.id)}><Trash2 size={14}/></button>
+                  </div>
+                </div>
                 <a href={`https://${proj.link}`} className="pv-project-link">
                   <ExternalLink size={12} /> {proj.link}
                 </a>
                 <p className="pv-project-desc">{proj.description}</p>
+                {proj.image && (
+                   <div style={{ marginTop: '12px', borderRadius: '8px', overflow: 'hidden', height: '140px' }}>
+                     <img src={proj.image} alt={proj.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                   </div>
+                )}
               </div>
             ))}
           </section>
 
         </main>
       </div>
+
+      {/* Render Modals */}
+      <ProfileInfoModal isOpen={modals.profileInfo} onClose={() => closeModal('profileInfo')} onSave={handleSaveProfileInfo} initialData={userProfile} />
+      <PositionModal isOpen={modals.position} onClose={() => closeModal('position')} onSave={handleSavePosition} initialData={editingData.position} />
+      <ProjectModal isOpen={modals.project} onClose={() => closeModal('project')} onSave={handleSaveProject} initialData={editingData.project} />
+      <SkillModal isOpen={modals.skill} onClose={() => closeModal('skill')} onSave={handleAddSkill} />
+      <EducationModal isOpen={modals.education} onClose={() => closeModal('education')} onSave={handleSaveEducation} initialData={editingData.education} />
+      <DeleteConfirmModal isOpen={pendingDelete.isOpen} onClose={() => setPendingDelete({isOpen: false, type: null, id: null})} onConfirm={executeDelete} itemId={pendingDelete.id} />
+      <LinkedInImportModal isOpen={modals.linkedinImport} onClose={() => closeModal('linkedinImport')} onImportComplete={handleLinkedInDataImported} />
+      <ResumeImportModal   isOpen={modals.resumeImport}   onClose={() => closeModal('resumeImport')}   onImportComplete={handleResumeDataImported} />
+
     </div>
   );
 };

@@ -1,18 +1,34 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import Navigation from '../components/Navigation';
 import { jobsData } from '../data/mockData';
 import { Filter, Bookmark, Users, ChevronDown, ListFilter, Image as ImageIcon, MapPin, Search } from 'lucide-react';
 import { Button, Badge } from '../components/ui';
+import { SavedJobsContext } from '../context/SavedJobsContext';
+import Sidebar from '../components/Sidebar';
 import './JobListView.css';
 
 const JobListView = () => {
+  const { saveJob, removeJob, isJobSaved } = useContext(SavedJobsContext);
+  
+  const handleSaveToggle = (e, job) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isJobSaved(job.id)) {
+      removeJob(job.id);
+    } else {
+      saveJob(job);
+    }
+  };
+
   return (
     <div className="flex flex-col h-full w-full">
       <Navigation />
       
-      <div className="flex-responsive flex-1 overflow-hidden bg-bg">
+      <div className="flex flex-1 overflow-hidden bg-bg">
+        <Sidebar />
+        
         {/* Left Sidebar Filters */}
-        <div className="filters-sidebar p-6 overflow-y-auto">
+        <div className="filters-sidebar p-6 overflow-y-auto w-72 shrink-0">
           <div className="card mb-6">
             <h3 className="text-lg font-bold mb-4">Refine Discovery</h3>
             
@@ -91,9 +107,18 @@ const JobListView = () => {
                         <div className="text-sm font-bold text-primary flex items-center gap-2">
                            {job.company} <span className="w-1 h-1 rounded-full bg-border"></span> <span className="text-text-muted font-normal text-xs">4.2 miles away</span>
                         </div>
-                        <div className="flex items-center gap-3">
+                         <div className="flex items-center gap-3">
                            {job.badges.includes("Hot") && <Badge variant="hot">HOT</Badge>}
-                           <Bookmark size={18} className="text-text-muted group-hover:text-primary transition-colors" />
+                           <button 
+                             onClick={(e) => handleSaveToggle(e, job)}
+                             className="bg-transparent border-none p-0 cursor-pointer flex items-center justify-center shrink-0"
+                           >
+                             <Bookmark 
+                               size={18} 
+                               className={`transition-colors ${isJobSaved(job.id) ? 'text-primary' : 'text-text-muted group-hover:text-primary'}`} 
+                               fill={isJobSaved(job.id) ? "currentColor" : "none"} 
+                             />
+                           </button>
                         </div>
                       </div>
                       <h3 className="text-lg font-bold mb-3">{job.title}</h3>

@@ -1,23 +1,29 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { Map, Bookmark, FileText, MessageSquare, List } from 'lucide-react';
+import { Map, Bookmark, FileText, MessageSquare, List, User } from 'lucide-react';
+import { useProfile } from '../context/ProfileContext';
+import { SavedJobsContext } from '../context/SavedJobsContext';
 import './Sidebar.css';
 
 const Sidebar = () => {
+  const { userProfile } = useProfile();
+  const { savedJobs } = useContext(SavedJobsContext);
+
   return (
     <aside className="app-sidebar">
 
-      {/* User mini-card → links to profile */}
+      {/* Live User mini-card → links to profile */}
       <Link to="/profile" className="sb-user-card">
         <div className="sb-user-avatar">
-          <img
-            src="https://ui-avatars.com/api/?name=Elena+Rodriguez&background=1e293b&color=fff&size=128"
-            alt="Elena Rodriguez"
-          />
+          {userProfile?.avatar ? (
+            <img src={userProfile.avatar} alt={userProfile.name || 'User'} />
+          ) : (
+            <User size={28} />
+          )}
         </div>
         <div className="sb-user-info">
-          <span className="sb-user-name">Elena Rodriguez</span>
-          <span className="sb-user-title">Senior Product Designer</span>
+          <span className="sb-user-name">{userProfile?.name || 'Your Name'}</span>
+          <span className="sb-user-title">{userProfile?.title || 'Add a job title'}</span>
         </div>
       </Link>
 
@@ -44,8 +50,15 @@ const Sidebar = () => {
           to="/saved"
           className={({ isActive }) => `sb-menu-item${isActive ? ' sb-menu-item--active' : ''}`}
         >
-          <Bookmark size={17} />
-          Saved Roles
+          <div className="sb-menu-label-wrap">
+            <div className="flex items-center gap-[9px]">
+              <Bookmark size={17} />
+              Saved Roles
+            </div>
+            {savedJobs.length > 0 && (
+              <span className="sb-count-badge">{savedJobs.length}</span>
+            )}
+          </div>
         </NavLink>
 
         <NavLink

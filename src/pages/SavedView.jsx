@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import Navigation from '../components/Navigation';
 import { Link } from 'react-router-dom';
 import { userData } from '../data/mockData';
@@ -8,83 +8,21 @@ import {
   Banknote, Box, Calendar, FileText, MapPin
 } from 'lucide-react';
 import { Button } from '../components/ui';
+import { SavedJobsContext } from '../context/SavedJobsContext';
+import { useProfile } from '../context/ProfileContext';
+import Sidebar from '../components/Sidebar';
 import './SavedView.css';
 
 const SavedView = () => {
+  const { savedJobs, removeJob } = useContext(SavedJobsContext);
+  const { userProfile } = useProfile();
+  
   return (
     <div className="saved-page">
       <Navigation />
 
-      <div className="saved-body">
-        {/* ── LEFT SIDEBAR ── */}
-        <aside className="saved-sidebar">
-
-          {/* Profile Card */}
-          <div className="saved-card">
-            <div className="profile-header">
-              <Link to="/profile" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <div className="avatar-wrap" style={{ cursor: 'pointer' }}>
-                  <div className="avatar-ring">
-                    <img
-                      src="https://ui-avatars.com/api/?name=Elena+Rodriguez&background=1e293b&color=fff&size=128"
-                      alt="Elena Rodriguez"
-                    />
-                  </div>
-                  <button className="avatar-edit-btn" onClick={e => e.preventDefault()}><Edit2 size={13} /></button>
-                </div>
-                <h2 className="profile-name">{userData.name}</h2>
-                <p className="profile-title">{userData.title}</p>
-              </Link>
-              <div className="profile-tags">
-                <span className="profile-tag">Remote Only</span>
-                <span className="profile-tag">$140k+</span>
-              </div>
-            </div>
-
-            {/* Nav Menu */}
-            <nav className="saved-menu">
-              <button className="saved-menu-item saved-menu-item--active">
-                <span className="saved-menu-label">
-                  <Bookmark size={17} className="saved-menu-icon fill-primary" />
-                  Saved Jobs
-                </span>
-                <span className="saved-menu-badge saved-menu-badge--primary">{userData.savedJobsCount}</span>
-              </button>
-              <button className="saved-menu-item">
-                <span className="saved-menu-label">
-                  <Send size={17} className="saved-menu-icon" />
-                  Applications
-                </span>
-                <span className="saved-menu-badge">{userData.applicationsCount}</span>
-              </button>
-              <button className="saved-menu-item">
-                <span className="saved-menu-label">
-                  <Settings size={17} className="saved-menu-icon" />
-                  Settings
-                </span>
-              </button>
-            </nav>
-          </div>
-
-          {/* Profile Strength Card */}
-          <div className="saved-card strength-card">
-            <h3 className="strength-title">Profile Strength</h3>
-            <div className="strength-bar-track">
-              <div className="strength-bar-fill" style={{ width: `${userData.profileCompletion}%` }} />
-            </div>
-            <p className="strength-hint">Add your portfolio to reach 100% and unlock premium insights.</p>
-            <button className="strength-btn">Complete Profile</button>
-
-            {/* Decorative chart */}
-            <div className="strength-deco">
-              <svg width="88" height="88" viewBox="0 0 24 24" fill="currentColor">
-                <rect x="18" y="10" width="4" height="14" rx="1" />
-                <rect x="11" y="4" width="4" height="20" rx="1" />
-                <rect x="4" y="14" width="4" height="10" rx="1" />
-              </svg>
-            </div>
-          </div>
-        </aside>
+      <div className="saved-body flex">
+        <Sidebar />
 
         {/* ── MAIN CONTENT ── */}
         <main className="saved-main">
@@ -153,62 +91,50 @@ const SavedView = () => {
               </div>
 
               <div className="jobs-list">
-                {/* Job 1 */}
-                <div className="job-card">
-                  <div className="job-logo job-logo--blue">
-                    <Banknote size={22} />
-                    <span>COMPANY</span>
+                {savedJobs.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center p-12 text-center text-text-muted border border-dashed border-border rounded-xl">
+                    <Bookmark size={40} className="mb-4 text-slate-300" />
+                    <h3 className="text-lg font-bold text-text mb-2">No saved jobs yet</h3>
+                    <p className="text-sm">Jobs you save will appear here for easy access later.</p>
+                    <Link to="/list" className="mt-6 text-sm font-bold text-primary hover:underline">
+                      Explore jobs
+                    </Link>
                   </div>
-                  <div className="job-info">
-                    <h3 className="job-title">Lead Interface Strategist</h3>
-                    <p className="job-meta">
-                      Vantage UX
-                      <span className="job-dot">•</span>
-                      <MapPin size={12} className="job-location-icon" />
-                      San Francisco, CA (Hybrid)
-                    </p>
-                    <div className="job-tags">
-                      <span className="job-tag">Figma Expert</span>
-                      <span className="job-tag">5+ Years Exp</span>
-                      <span className="job-tag job-tag--new">New</span>
+                ) : (
+                  savedJobs.map((job) => (
+                    <div className="job-card" key={job.id}>
+                      <div className="job-logo job-logo--blue">
+                        <Banknote size={22} />
+                        <span>CMPNY</span>
+                      </div>
+                      <div className="job-info">
+                        <Link to={`/job/${job.id}`} className="hover:text-primary transition-colors">
+                          <h3 className="job-title">{job.title}</h3>
+                        </Link>
+                        <p className="job-meta">
+                          {job.company}
+                          <span className="job-dot">•</span>
+                          <MapPin size={12} className="job-location-icon" />
+                          {job.location}
+                        </p>
+                        <div className="job-tags">
+                          {job.badges?.map((badge, i) => (
+                            <span className={`job-tag ${badge === 'New' ? 'job-tag--new' : ''}`} key={i}>{badge}</span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="job-actions">
+                        <button onClick={() => removeJob(job.id)} className="text-primary hover:text-orange-500 transition-colors bg-transparent border-none p-0 cursor-pointer">
+                          <Bookmark size={19} className="job-bookmark fill-current" />
+                        </button>
+                        <div className="job-right">
+                          <span className="job-salary">{job.salary}</span>
+                          <Button variant="primary" className="job-apply-btn">Apply Now</Button>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="job-actions">
-                    <Bookmark size={19} className="job-bookmark fill-primary" />
-                    <div className="job-right">
-                      <span className="job-salary">$160k – $210k</span>
-                      <Button variant="primary" className="job-apply-btn">Apply Now</Button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Job 2 */}
-                <div className="job-card">
-                  <div className="job-logo job-logo--dark">
-                    <Box size={22} className="job-logo-icon-blue" />
-                    <span>COMPANY</span>
-                  </div>
-                  <div className="job-info">
-                    <h3 className="job-title">Visual Systems Designer</h3>
-                    <p className="job-meta">
-                      FlowState Mobile
-                      <span className="job-dot">•</span>
-                      <MapPin size={12} className="job-location-icon" />
-                      Austin, TX (Remote)
-                    </p>
-                    <div className="job-tags">
-                      <span className="job-tag">Design Systems</span>
-                      <span className="job-tag">SwiftUI Basics</span>
-                    </div>
-                  </div>
-                  <div className="job-actions">
-                    <Bookmark size={19} className="job-bookmark fill-primary" />
-                    <div className="job-right">
-                      <span className="job-salary">$135k – $155k</span>
-                      <Button variant="outline" className="job-apply-btn-outline">Apply Now</Button>
-                    </div>
-                  </div>
-                </div>
+                  ))
+                )}
               </div>
             </section>
 
