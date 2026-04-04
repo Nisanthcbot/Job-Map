@@ -8,7 +8,7 @@ const Navigation = () => {
   const { userProfile } = useProfile();
 
   return (
-    <nav className="top-nav flex items-center justify-between">
+    <nav className="top-nav w-full flex items-center justify-between">
       <div className="flex items-center gap-6">
         <div className="logo font-bold text-primary text-xl">JobMap</div>
         <div className="nav-links flex items-center gap-4">

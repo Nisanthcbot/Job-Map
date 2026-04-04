@@ -101,7 +101,7 @@ const ProfileView = () => {
   };
 
   return (
-    <div className="pv-page">
+    <div className="pv-page w-full">
       <Toaster position="top-right" />
       <Navigation />
 

@@ -18,7 +18,7 @@ const SavedView = () => {
   const { userProfile } = useProfile();
   
   return (
-    <div className="saved-page">
+    <div className="saved-page w-full">
       <Navigation />
 
       <div className="saved-body flex">

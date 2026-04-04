@@ -63,7 +63,7 @@ const activeMarkerIcon = new L.DivIcon({
 
 const FloatingHeader = ({ filters, setFilters }) => (
   <div className="floating-header flex items-center justify-between pointer-events-none">
-    <div className="search-bar flex items-center bg-surface rounded-full shadow-md px-4 py-2 pointer-events-auto">
+    <div className="search-bar w-full flex items-center bg-surface rounded-full shadow-md px-4 py-2 pointer-events-auto">
       <Search size={18} className="text-text-muted mr-3" />
       <input 
         type="text" 
@@ -120,7 +120,7 @@ const MapView = () => {
   };
 
   return (
-    <div className="flex flex-col w-screen h-screen overflow-hidden map-dark-teal-filter">
+    <div className="flex flex-col w-full h-screen overflow-hidden map-dark-teal-filter">
       <Navigation />
       
       <div className="flex-1 flex relative overflow-hidden">
@@ -141,7 +141,7 @@ const MapView = () => {
                icon={customMarkerIcon}
              >
                <Popup className="custom-popup" closeButton={false}>
-                 <div className="p-3 min-w-[200px]">
+                 <div className="w-full p-3 min-w-[200px]">
                    <div className="flex items-start justify-between mb-2 gap-4">
                      <div className="flex items-center gap-3">
                        <div className="w-10 h-10 bg-slate-900 rounded-md flex items-center justify-center text-white shrink-0 shadow-sm overflow-hidden">

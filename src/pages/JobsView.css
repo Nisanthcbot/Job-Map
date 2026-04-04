@@ -71,7 +71,7 @@
 
 .filter-group {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 
@@ -86,6 +86,7 @@
   min-width: 90px;
   letter-spacing: 0.05em;
   flex-shrink: 0;
+  padding-top: 10px;
 }
 
 .filter-pills {
@@ -95,27 +96,33 @@
 }
 
 .filter-pill {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid #cbd5e1;
   color: #475569;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   padding: 8px 18px;
-  border-radius: 999px;
+  border-radius: 12px; /* Smoother corner */
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 .filter-pill:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #1e293b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
 }
 
 .filter-pill.active {
   background: var(--color-primary);
   color: #fff;
   border-color: var(--color-primary);
-  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(11, 89, 219, 0.25);
+  transform: scale(1.05);
 }
 
 /* ── Job Api Grid ── */
@@ -295,6 +302,20 @@
   font-weight: 800;
   font-size: 14px;
   color: #1e293b;
+}
+
+.jobs-pagination-wrapper {
+  width: 100%;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 
 /* ── Error & States ── */
